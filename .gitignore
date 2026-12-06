@@ -5,3 +5,4 @@ dist
 .claude/settings.local.json
 # The recorded voiceover for friend.html stays local (dev only).
 media/
+.env*
