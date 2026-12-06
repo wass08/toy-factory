@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+.vercel
+.claude/settings.local.json
+# The recorded voiceover for friend.html stays local (dev only).
+media/

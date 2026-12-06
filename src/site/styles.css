@@ -1,0 +1,227 @@
+/* Wawa Industries — shared design tokens and components.
+   Every colour, size, spacing and motion value is defined once here. */
+
+:root {
+  /* colour */
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --floor: #e6eaf1;
+  --ink: #141a33;
+  --ink-2: #4b5373;
+  --line: #d9dee8;
+  --pink: #ff2e7e;
+  --cyan: #35c2f5;
+  --purple: #7a3cf0;
+  --yellow: #ffc41f;
+  --orange: #ff7a2e;
+  --lime: #9dfc3f;
+  --brand: #615fff;      /* indigo taken from the Wawa Sensei logo */
+  --focus: var(--brand);
+
+  /* type */
+  --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-xs: 13px;
+  --fs-s: 14px;
+  --fs-m: 16px;
+  --fs-l: 20px;
+  --fs-xl: 28px;
+  --fs-2xl: clamp(32px, 4.2vw, 48px);
+  --fs-3xl: clamp(40px, 6.4vw, 80px);
+
+  /* spacing (4 / 8 rhythm) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* shape */
+  --r-s: 8px;
+  --r-m: 16px;
+  --r-l: 24px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(20, 26, 51, 0.08), 0 8px 24px rgba(20, 26, 51, 0.08);
+
+  /* motion */
+  --t-fast: 180ms;
+  --t-med: 300ms;
+  --t-slow: 400ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in: cubic-bezier(0.6, 0, 0.9, 0.4);
+
+  /* layout */
+  --header-h: 64px;
+  --page-max: 1240px;
+  --page-pad: clamp(16px, 4vw, 48px);
+}
+
+/* station colours: --c is the fill, --c-ink the text that sits on it */
+.c-ink    { --c: var(--ink);    --c-ink: #ffffff; }
+.c-pink   { --c: var(--pink);   --c-ink: var(--ink); }
+.c-cyan   { --c: var(--cyan);   --c-ink: var(--ink); }
+.c-purple { --c: var(--purple); --c-ink: #ffffff; }
+.c-yellow { --c: var(--yellow); --c-ink: var(--ink); }
+.c-orange { --c: var(--orange); --c-ink: var(--ink); }
+.c-lime   { --c: var(--lime);   --c-ink: var(--ink); }
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-m);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, figure, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img { max-width: 100%; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-s); }
+
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; }
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.muted { color: var(--ink-2); }
+.wrap { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: var(--page-pad); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
+.brand { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; }
+/* logo: the four solid WAWA shapes, then INDUSTRIES in brand indigo */
+.brand-wawa { display: block; flex: none; width: 96px; height: 24px; fill: var(--ink); }
+.brand-name {
+  display: block; padding-left: var(--s-3); border-left: 2px solid var(--line);
+  color: var(--brand); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.22em; line-height: 24px; white-space: nowrap;
+}
+.site-nav { display: flex; gap: var(--s-1); }
+.site-nav a {
+  display: block; padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  text-decoration: none; font-weight: 500; font-size: 15px;
+  transition: background var(--t-fast) var(--ease-out);
+}
+.site-nav a[aria-current="page"] { background: var(--ink); color: #ffffff; }
+@media (hover: hover) {
+  .site-nav a:not([aria-current="page"]):hover { background: var(--floor); }
+}
+@media (max-width: 479px) {
+  .brand-name { display: none; }
+  .site-nav a { padding: var(--s-2) var(--s-3); }
+}
+
+/* ---------- buttons, tags, chips ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 48px; padding: var(--s-3) var(--s-5);
+  border: 2px solid var(--ink); border-radius: var(--r-pill);
+  background: var(--ink); color: #ffffff;
+  font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+}
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-small { min-height: 40px; padding: var(--s-2) var(--s-4); font-size: var(--fs-s); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { background: var(--line); border-color: var(--line); color: var(--ink-2); cursor: not-allowed; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { background: #2a3360; color: #ffffff; transform: translateY(-1px); }
+  .btn-ghost:not(:disabled):hover { background: var(--ink); color: #ffffff; }
+}
+.text-link {
+  font-weight: 600; text-underline-offset: 4px; text-decoration-thickness: 2px;
+  text-decoration-color: var(--brand);
+}
+@media (hover: hover) { .text-link:hover { text-decoration-color: var(--ink); } }
+
+.tag {
+  display: inline-block; flex: none;
+  padding: 2px var(--s-2); border-radius: 6px;
+  background: var(--c, var(--ink)); color: var(--c-ink, #ffffff);
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; line-height: 1.5;
+}
+.chip {
+  display: inline-block; padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--surface);
+  font-family: var(--font-mono); font-size: var(--fs-xs); white-space: nowrap;
+}
+
+/* ---------- media frame ---------- */
+.frame {
+  display: block; overflow: clip;
+  border-radius: var(--r-l);
+  background: var(--floor);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------- pill bar (station picker, mode switch) ---------- */
+.pillbar {
+  display: flex; align-items: center; gap: var(--s-1);
+  padding: var(--s-2);
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-m);
+  box-shadow: var(--shadow-1);
+}
+.pillbar-sep { flex: none; width: 1px; height: 24px; margin-inline: var(--s-2); background: var(--line); }
+.pill {
+  flex: none; min-width: 40px; min-height: 40px; padding: 0 var(--s-3);
+  border: 0; border-radius: var(--r-s);
+  background: transparent; color: var(--ink);
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700;
+  transition: background var(--t-fast) var(--ease-out);
+}
+.pill[aria-pressed="true"], .pill[aria-checked="true"] { background: var(--c, var(--ink)); color: var(--c-ink, #ffffff); }
+@media (hover: hover) {
+  .pill:not([aria-pressed="true"]):not([aria-checked="true"]):hover { background: var(--floor); }
+}
+
+/* ---------- footer ---------- */
+.site-footer { padding-block: var(--s-7); color: var(--ink-2); font-size: var(--fs-s); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); }
+
+/* ---------- reveal on scroll ---------- */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ---------- live 3D stages (replace the design's images) ---------- */
+.stage3d { position: relative; display: block; width: 100%; background: var(--floor); }
+.stage3d canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.stage3d::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%) var(--floor);
+  background-size: 200% 100%; animation: stage-load 1.4s linear infinite;
+  transition: opacity var(--t-slow) var(--ease-out);
+}
+.stage3d.is-ready::after { opacity: 0; animation: none; }
+.stage3d .stage-error { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s-5); text-align: center; color: var(--ink-2); font-size: var(--fs-s); }
+@keyframes stage-load { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .stage3d::after { animation: none; } }

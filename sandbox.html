@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wawa Industries — Toy Factory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="hud">
+      <div class="brand">
+        <div class="logo"><span class="dot">W</span>WAWA INDUSTRIES</div>
+        <div class="tag">toy factory · procedural animation · three.js · TSL · WebGPU</div>
+      </div>
+      <div class="bar">
+        <button data-act="theme" class="pill"><span class="ico">☀</span><span class="lbl">Day</span></button>
+        <button data-act="debug" class="pill">Debug</button>
+        <button data-act="xmas" class="pill">Christmas</button>
+        <span class="sep"></span>
+        <div class="cams"></div>
+      </div>
+      <div class="hint">Move the cursor: the robots watch it · swipe across the lamps · <b>N</b> night · <b>D</b> debug · <b>X</b> christmas · <b>H</b> hide UI · <b>0–6</b> cameras</div>
+    </div>
+    <div id="boot">Starting the line…</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

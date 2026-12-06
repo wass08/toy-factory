@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory tour — Wawa Industries</title>
+<link rel="stylesheet" href="/src/site/od.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg">
+<link rel="stylesheet" href="/src/site/styles.css">
+<style>
+  :root { --bar-space: 96px; } /* room kept free for the floating station bar */
+
+  /* ---- shared station copy ---- */
+  .st-kicker { --od-gap: var(--s-3); }
+  .st-title { font-size: var(--fs-2xl); margin-block: var(--s-4); }
+  .st-body { color: var(--ink-2); font-size: var(--fs-l); line-height: 1.5; max-width: 30em; }
+  .st-terms { margin-top: var(--s-5); --od-gap: var(--s-2); }
+  .st-link { display: inline-block; margin-top: var(--s-5); }
+
+  /* ---- scroll mode: the live factory fills the viewport, station cards scroll over it ---- */
+  .scroll-view { padding-bottom: 0; }
+  .f-tour { position: relative; max-width: none; padding-inline: 0; display: flex; flex-direction: column; }
+  .f-scene { order: -1; position: sticky; top: var(--header-h); z-index: 0; height: calc(100dvh - var(--header-h)); }
+  .f-scene-frame { height: 100%; border-radius: 0; box-shadow: none; }
+  .f-scene-label { display: none; }
+  .f-steps {
+    position: relative; z-index: 1; width: 100%; box-sizing: border-box;
+    margin-top: calc(var(--header-h) - 100dvh);
+    max-width: var(--page-max); margin-inline: auto; padding-inline: var(--page-pad);
+    pointer-events: none; /* the 3D underneath keeps hover / look-at; only the cards take input */
+  }
+  .f-step {
+    min-height: calc(100dvh - var(--header-h));
+    display: flex; align-items: center;
+    padding-block: var(--s-6) calc(var(--bar-space) + var(--s-4));
+  }
+  .f-card {
+    pointer-events: auto;
+    width: 100%; max-width: 440px; padding: var(--s-6);
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    border-radius: var(--r-l); box-shadow: var(--shadow-1);
+  }
+  .f-card .st-title { font-size: clamp(28px, 3vw, 40px); margin-block: var(--s-3); }
+  .f-card .st-body { font-size: var(--fs-m); line-height: 1.6; }
+  .f-card .st-terms { margin-top: var(--s-4); }
+  .f-card .st-link { margin-top: var(--s-4); }
+  .f-step .chip { opacity: 0; transform: translateY(8px); transition: opacity var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out); }
+  .f-step.is-in .chip { opacity: 1; transform: none; }
+  .f-step .chip:nth-child(2) { transition-delay: 40ms; }
+  .f-step .chip:nth-child(3) { transition-delay: 80ms; }
+
+  @media (max-width: 1023px) {
+    /* phones and tablets: cards sit at the bottom, the scene is framed above them */
+    .f-step { align-items: flex-end; }
+    .f-card { max-width: none; padding: var(--s-5); }
+    .f-card .st-body { font-size: var(--fs-s); }
+  }
+
+  /* ---- ?clean: the factory alone, edge to edge (for capturing visuals) ---- */
+  body.clean .site-header, body.clean .fs-overlay, body.clean #stationBar { display: none; }
+  body.clean.mode-full { grid-template-rows: minmax(0, 1fr); }
+  body.clean.cursor-off, body.clean.cursor-off * { cursor: none !important; }
+
+  /* ---- full screen mode ---- */
+  body.mode-full { height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .full-view { min-height: 0; }
+  .fs-stage { display: grid; height: 100%; background: var(--floor); }
+  .fs-stage > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+  .fs-viewport { display: block; width: 100%; height: 100%; }
+  .fs-viewport canvas { cursor: grab; }
+  .fs-viewport canvas:active { cursor: grabbing; }
+  .fs-overlay {
+    align-self: end; justify-self: start; z-index: 1;
+    width: 100%; max-width: 520px;
+    padding: var(--s-4) var(--s-4) var(--bar-space);
+  }
+  .fs-card {
+    padding: var(--s-5);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l);
+    box-shadow: var(--shadow-1);
+  }
+  .fs-card.is-entering { animation: card-in var(--t-med) var(--ease-out); }
+  @keyframes card-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .fs-card .st-title { font-size: var(--fs-xl); margin-block: var(--s-3); }
+  .fs-card .st-body { font-size: var(--fs-m); line-height: 1.6; }
+  .fs-card .st-terms { margin-top: var(--s-4); }
+  .fs-foot { margin-top: var(--s-5); --od-gap: var(--s-3); justify-content: space-between; }
+  .fs-arrows { --od-gap: var(--s-2); }
+  .icon-btn {
+    display: grid; place-items: center; width: 44px; height: 44px;
+    border: 2px solid var(--ink); border-radius: 50%;
+    background: var(--surface); color: var(--ink); --od-icon-size: 20px;
+    transition: background var(--t-fast) var(--ease-out);
+  }
+  .icon-btn:disabled { border-color: var(--line); color: var(--ink-2); cursor: not-allowed; }
+  @media (hover: hover) { .icon-btn:not(:disabled):hover { background: var(--ink); color: #ffffff; } }
+  @media (min-width: 768px) {
+    .fs-overlay { padding: var(--s-6) var(--s-6) var(--bar-space); }
+  }
+
+  /* ---- floating station bar ---- */
+  .station-bar {
+    position: fixed; z-index: 30; left: 50%; bottom: var(--s-4);
+    transform: translateX(-50%);
+    max-width: calc(100vw - var(--s-4));
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .station-bar::-webkit-scrollbar { display: none; }
+  .night-pill { font-size: 16px; }
+  .mode-pill { gap: var(--s-2); display: flex; align-items: center; font-family: var(--font-display); font-size: var(--fs-s); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Wawa Industries home">
+      <svg class="brand-wawa" viewBox="0 0 640 160" aria-hidden="true"><path d="M10 4H195L145 160 103 98 62 160Z"/><path d="M250 2 330 158H172Z"/><path d="M310 4H492L441 160 400 98 359 160Z"/><path d="M550 2 632 158H470Z"/></svg>
+      <span class="brand-name" aria-hidden="true">INDUSTRIES</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Product</a>
+      <a href="factory.html" aria-current="page">Factory</a>
+      <a href="lab.html">Lab</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Scroll mode: long page, pinned scene, copy reveals as you scroll -->
+<main class="scroll-view" id="scrollView">
+  <div class="wrap f-tour">
+    <div class="f-steps" id="steps"></div>
+    <aside class="f-scene" aria-hidden="true">
+      <div class="f-scene-frame frame stage3d" id="sceneFrame" role="img" aria-label="Live view of the factory, following the station you are reading about"></div>
+      <p class="f-scene-label od-row"><span class="tag" id="sceneTag"></span><span id="sceneName"></span></p>
+    </aside>
+  </div>
+</main>
+
+<!-- Full screen mode: one station per screen -->
+<main class="full-view" id="fullView" hidden>
+  <div class="fs-stage" id="fsStage">
+    <div class="fs-viewport stage3d" id="fsViewport" role="img" aria-label="Live 3D view of the factory. Drag to look around."></div>
+    <div class="fs-overlay">
+      <article class="fs-card" id="fsCard" aria-live="polite"></article>
+    </div>
+  </div>
+</main>
+
+<div class="station-bar pillbar" id="stationBar" role="toolbar" aria-label="Tour controls">
+  <button class="pill mode-pill" type="button" data-mode="scroll" aria-pressed="true">
+    <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+    Scroll
+  </button>
+  <button class="pill mode-pill" type="button" data-mode="full" aria-pressed="false">
+    <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    Full screen
+  </button>
+  <span class="pillbar-sep" aria-hidden="true"></span>
+  <span class="od-row" id="stationPills" style="--od-gap:var(--s-1)"></span>
+  <span class="pillbar-sep" aria-hidden="true"></span>
+  <button class="pill night-pill" type="button" id="nightBtn" aria-pressed="false" aria-label="Night mode (N)" title="Night mode (N)">☾</button>
+</div>
+
+<script type="module" src="/src/pages/factory.ts"></script>
+</body>
+</html>

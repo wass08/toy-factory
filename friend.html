@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wawa Bot · Best friends forever</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg">
+<style>
+  :root {
+    --ink: #141a33; --ink-2: #4b5373; --pink: #ff2e7e; --surface: #ffffff;
+    --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e3e8ee; color: var(--ink); font-family: var(--font-display); }
+  #stage { position: fixed; inset: 0; cursor: crosshair; }
+  body.playing #stage, body.clean #stage { cursor: none; }
+
+  /* speech bubble, pinned above the bot's head */
+  .speech {
+    position: fixed; left: 0; top: 0; margin: 0; padding: 12px 18px;
+    background: var(--surface); color: var(--ink); border-radius: 16px;
+    box-shadow: 0 10px 30px rgb(20 26 51 / 0.16); font-weight: 600; font-size: clamp(18px, 2vw, 30px);
+    white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 14px));
+    animation: bubble-in 160ms cubic-bezier(.2,.8,.3,1.2);
+  }
+  .speech::after {
+    content: ""; position: absolute; left: 50%; bottom: -7px; width: 16px; height: 16px;
+    background: var(--surface); transform: translateX(-50%) rotate(45deg); border-radius: 3px;
+  }
+  .speech[hidden] { display: none; }
+  @keyframes bubble-in { from { opacity: 0; scale: 0.9; } to { opacity: 1; scale: 1; } }
+
+  /* end card */
+  .title {
+    position: fixed; left: 58vw; right: 4vw; top: 50%; translate: 0 -50%; text-align: left; pointer-events: none;
+    opacity: 0; transform: translateY(16px) scale(0.97); transition: opacity 700ms ease, transform 900ms cubic-bezier(.2,.9,.25,1.15);
+  }
+  .title.show { opacity: 1; transform: none; }
+  .title h1 { margin: 0; font-size: clamp(44px, 7.2vw, 150px); line-height: 0.95; letter-spacing: -0.03em; font-weight: 700; }
+  .title p { margin: 0.3em 0 0; font-size: clamp(18px, 2.5vw, 44px); font-weight: 500; color: var(--ink-2); }
+  .title p b { color: var(--pink); font-weight: 700; }
+  body.no-title .title { display: none; }
+
+  /* controls: one bar, hidden while the ad plays */
+  .bar {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px;
+    background: rgb(255 255 255 / 0.9); border-radius: 999px; box-shadow: 0 8px 28px rgb(20 26 51 / 0.14);
+    font-size: 14px; transition: opacity 200ms ease;
+  }
+  body.playing .bar, body.clean .bar { opacity: 0; pointer-events: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border: 0; border-radius: 999px;
+    background: var(--ink); color: #fff; font: 600 15px var(--font-display); cursor: pointer;
+  }
+  .btn:focus-visible, .toggle input:focus-visible + span { outline: 3px solid var(--pink); outline-offset: 2px; }
+  .time { font: 500 13px var(--font-mono); color: var(--ink-2); min-width: 92px; text-align: center; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink-2); user-select: none; }
+  .toggle input { accent-color: var(--pink); width: 16px; height: 16px; margin: 0; }
+  .toggle[hidden] { display: none; }
+  .hint { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); margin: 0; font: 500 12px var(--font-mono); color: var(--ink-2); white-space: nowrap; transition: opacity 200ms ease; }
+  body.playing .hint, body.clean .hint { opacity: 0; }
+  .stage-error { position: fixed; inset: auto 0 50% 0; text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="Wawa Bot, a small blue robot on wheels, follows a faceless grey figure around a bright studio."></div>
+<p class="speech" id="speech" role="status" aria-live="polite" hidden></p>
+<div class="title" id="title" aria-hidden="true">
+  <h1>Wawa Bot</h1>
+  <p>Best friends <b>forever</b>.</p>
+</div>
+<p class="hint">Space start / stop · H hide controls · click the floor to walk · 1 talk · 2 laugh · 3 toot · 4 hearts</p>
+<div class="bar" role="group" aria-label="Ad controls">
+  <button class="btn" id="playBtn" type="button">▶ Start</button>
+  <span class="time" id="time">0.0 s</span>
+  <label class="toggle" id="voToggle" hidden><input type="checkbox" id="voCheck" checked><span>Voiceover</span></label>
+  <label class="toggle"><input type="checkbox" id="titleCheck" checked><span>End title</span></label>
+</div>
+<script type="module" src="/src/pages/friend.ts"></script>
+</body>
+</html>

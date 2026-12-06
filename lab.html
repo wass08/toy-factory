@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab — Wawa Industries</title>
+<link rel="stylesheet" href="/src/site/od.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg">
+<link rel="stylesheet" href="/src/site/styles.css">
+<style>
+  /* ---- lab layout ---- */
+  .lab { display: grid; gap: var(--s-4); padding: var(--s-4); }
+  .lab-panel, .lab-stage, .lab-nav { min-width: 0; }
+
+  /* technique list */
+  .lab-nav-title { margin-bottom: var(--s-3); }
+  .tech-list { --od-rail-pad: 0px; --od-gap: var(--s-2); }
+  .tech {
+    display: block; text-align: left;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line); border-radius: var(--r-m);
+    background: var(--surface); color: var(--ink);
+    transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+  }
+  .tech-head { --od-gap: var(--s-2); font-weight: 600; white-space: nowrap; }
+  .tech-sub { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-2); }
+  .tech[aria-pressed="true"] .tech-sub { color: #aeb5c8; }
+  .tech-blurb { display: none; margin-top: var(--s-1); color: var(--ink-2); font-size: var(--fs-s); line-height: 1.4; }
+  .tech[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+  .tech[aria-pressed="true"] .tech-blurb { color: #d5d9e6; }
+  @media (hover: hover) { .tech:not([aria-pressed="true"]):hover { border-color: var(--ink); } }
+
+  /* stage */
+  .lab-stage {
+    display: grid; grid-template-rows: auto auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l);
+    overflow: clip;
+  }
+  .stage-head { padding: var(--s-4) var(--s-5); --od-gap: var(--s-3); border-bottom: 1px solid var(--line); }
+  .stage-head h1 { font-size: var(--fs-xl); }
+  .stage-tech { font-family: var(--font-mono); font-size: var(--fs-s); color: var(--ink-2); }
+  .stage-hint { color: var(--ink-2); font-size: var(--fs-s); }
+  .stage-canvas { height: 58vh; min-height: 320px; contain: size; background: var(--floor); }
+  .stage-canvas { position: relative; }
+  .stage-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  .stage-canvas:focus-visible { outline-offset: -4px; }
+
+  /* controls */
+  .lab-panel { --od-gap: var(--s-5); }
+  .panel-block { padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); --od-gap: var(--s-4); }
+  .panel-title { --od-gap: var(--s-3); justify-content: space-between; }
+  .panel-title h2 { font-size: var(--fs-l); }
+  .ctl { --od-gap: var(--s-1); }
+  .ctl label { font-weight: 500; }
+  .ctl output { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-2); }
+  .ctl input[type="range"] { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+  .toggle { --od-gap: var(--s-3); min-height: 32px; cursor: pointer; font-weight: 500; }
+  .toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
+  .how { color: var(--ink-2); }
+  .factory-note { font-size: var(--fs-s); }
+  .code {
+    padding: var(--s-4) var(--s-3); border-radius: var(--r-m);
+    background: var(--ink); color: #e9ecf5;
+    font-family: var(--font-mono); font-size: var(--fs-xs); line-height: 1.6;
+    overflow-x: auto; white-space: pre; tab-size: 2;
+  }
+
+  @media (min-width: 1024px) {
+    body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+    .lab { grid-template-columns: 256px minmax(0, 1fr) 360px; min-height: 0; }
+    .lab-nav, .lab-panel { overflow-y: auto; min-height: 0; padding: 2px; }
+    .tech-list { display: grid; overflow: visible; }
+    .tech-list > :last-child { margin-inline-end: 0; }
+    .tech-blurb { display: block; }
+    .tech-head { white-space: normal; }
+    .lab-stage { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+    .stage-canvas { height: auto; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Wawa Industries home">
+      <svg class="brand-wawa" viewBox="0 0 640 160" aria-hidden="true"><path d="M10 4H195L145 160 103 98 62 160Z"/><path d="M250 2 330 158H172Z"/><path d="M310 4H492L441 160 400 98 359 160Z"/><path d="M550 2 632 158H470Z"/></svg>
+      <span class="brand-name" aria-hidden="true">INDUSTRIES</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Product</a>
+      <a href="factory.html">Factory</a>
+      <a href="lab.html" aria-current="page">Lab</a>
+    </nav>
+  </div>
+</header>
+
+<main class="lab">
+  <nav class="lab-nav" aria-label="Techniques">
+    <p class="lab-nav-title mono muted">Techniques</p>
+    <div class="tech-list od-rail" id="techList"></div>
+  </nav>
+
+  <section class="lab-stage" aria-labelledby="stageTitle">
+    <div class="stage-head od-stack">
+      <div class="od-row" style="flex-wrap:wrap"><span class="tag" id="stageTag"></span><h1 id="stageTitle"></h1><span class="stage-tech" id="stageTech"></span></div>
+      <p class="stage-hint" id="stageHint"></p>
+    </div>
+    <div class="stage-canvas stage3d" id="stageWrap" tabindex="0" role="img" aria-label="Interactive 3D demo"></div>
+  </section>
+
+  <aside class="lab-panel od-stack" aria-label="Controls">
+    <div class="panel-block od-stack">
+      <div class="panel-title od-row">
+        <h2>Parameters</h2>
+        <button class="btn btn-ghost btn-small" type="button" id="resetBtn">Reset</button>
+      </div>
+      <div class="od-stack" id="params" style="--od-gap:var(--s-4)"></div>
+      <div class="od-stack" id="toggles" style="--od-gap:var(--s-2)"></div>
+    </div>
+    <div class="panel-block od-stack">
+      <h2 style="font-size:var(--fs-l)">How it works</h2>
+      <p class="how" id="how"></p>
+      <pre class="code" id="code" tabindex="0" aria-label="Pseudo-code"></pre>
+      <p class="factory-note"><a class="text-link" href="factory.html" id="factoryNote"></a></p>
+    </div>
+  </aside>
+</main>
+
+<script type="module" src="/src/pages/lab.ts"></script>
+</body>
+</html>
